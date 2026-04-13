@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лимпопо - Услуги и цены</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <img src="{{ url_for('static', filename='images/logo.png') }}">
+    <a href="/">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <ul>
+                <li class="logo"><a href="/"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="Лимпопо"></a></li>
+                <li>
+                    <a href="/">Главная</a>
+                    <a href="/about.html">О нас</a>
+                    <a href="/schedule.html">График</a>
+                    <a href="/services.html">Услуги</a>
+                    <a href="/location.html">Местоположение</a>
+                    <a href="/contacts.html">Контакты</a>
+                    <a href="/booking" class="booking-nav-link"> Бронирование</a>
+                </li>
+            </ul>
+            <h3>Номер телефона<br>
+                <a href="tel:89833688498" class="phone-link">
+                    <i class="fas fa-phone-alt"></i> 8-983-368-84-98
+                </a>
+            </h3>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <h1>Услуги и цены</h1>
+        </section>
+
+        <section class="services-section">
+            <div class="container">
+                <!-- ОБЪЕДИНЕННАЯ ТАБЛИЦА для посещения -->
+                <div class="price-card">
+                    <div class="price-card-header">
+                        <i class="fas fa-child"></i>
+                        <h2>Посещение игровой зоны</h2>
+                    </div>
+
+                    <table class="compact-price-table">
+                        <thead>
+                            <tr>
+                                <th>Время</th>
+                                <th>Будние дни</th>
+                                <th>Выходные и праздники</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>30 мин</td><td>150 ₽</td><td>200 ₽</td></tr>
+                            <tr><td>1 час</td><td>250 ₽</td><td>300 ₽</td></tr>
+                            <tr><td>1,5 часа</td><td>300 ₽</td><td>350 ₽</td></tr>
+                            <tr><td>2 часа</td><td>350 ₽</td><td>400 ₽</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="price-note">Дети до 3 лет — бесплатно</div>
+                </div>
+
+                <!-- Таблица для аренды праздников -->
+                <div class="price-card">
+                    <div class="price-card-header">
+                        <i class="fas fa-birthday-cake"></i>
+                        <h2>Аренда для праздников</h2>
+                    </div>
+
+                    <table class="compact-price-table">
+                        <thead>
+                            <tr>
+                                <th>Время</th>
+                                <th>Будние дни</th>
+                                <th>Выходные</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1 час</td><td>2 500 ₽</td><td>3 000 ₽</td></tr>
+                            <tr><td>2 часа</td><td>4 500 ₽</td><td>5 500 ₽</td></tr>
+                            <tr><td>3 часа</td><td>6 500 ₽</td><td>7 500 ₽</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Правила проведения праздников -->
+                <div class="party-rules-section">
+                    <div class="rules-header">
+                        <i class="fas fa-gift rules-icon"></i>
+                        <h2>Правила проведения праздников</h2>
+                    </div>
+
+                    <div class="rules-container">
+                        <div class="rules-list">
+                            <div class="rule-item">
+                                <span class="rule-number">1</span>
+                                <p>Бронирование свободной даты осуществляется только после внесения предоплаты</p>
+                            </div>
+
+                            <div class="rule-item warning">
+                                <span class="rule-number">2</span>
+                                <p><strong>Важно!</strong> В случае отмены бронирования в день проведения праздника или за день, предоплата не возвращается</p>
+                            </div>
+
+                            <div class="rule-item">
+                                <span class="rule-number">3</span>
+                                <p>Согласование переноса даты заранее (за 3-5 дней)</p>
+                            </div>
+
+                            <div class="rule-item important">
+                                <span class="rule-number">4</span>
+                                <p><i class="fas fa-exclamation-triangle"></i> В день проведения праздника или за день перенос даты и времени не осуществляется</p>
+                            </div>
+
+                            <div class="rule-item">
+                                <span class="rule-number">5</span>
+                                <p>В случае порчи имущества игрового зала, ответственность несет заказчик</p>
+                            </div>
+
+                            <div class="rule-item">
+                                <span class="rule-number">6</span>
+                                <p>Аниматоры и шоу мыльных пузырей только по предварительному согласованию с администратором</p>
+                            </div>
+
+                            <div class="rule-item">
+                                <span class="rule-number">7</span>
+                                <p>Праздник может быть продлен, только если есть свободное время</p>
+                            </div>
+
+                            <div class="rule-item prohibited">
+                                <span class="rule-number">8</span>
+                                <p><i class="fas fa-ban"></i> <strong>Алкогольные напитки строго ЗАПРЕЩЕНЫ</strong></p>
+                            </div>
+                        </div>
+
+                        <div class="rules-note">
+                            <i class="fas fa-info-circle"></i>
+                            <p>Пожалуйста, ознакомьтесь с правилами до бронирования</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2025 Детский игровой центр "Лимпопо"</p>
+            <div class="social-links">
+                <a href="#"><i class="fab fa-vk"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-facebook"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Всплывающие отзывы -->
+    <div class="floating-reviews" id="floatingReviews">
+        <div class="floating-panel" id="floatingPanel">
+            <div class="floating-header">
+                <h3><i class="fas fa-star"></i> Отзывы</h3>
+                <button class="close-floating" id="closeFloating"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="floating-reviews-list" id="floatingReviewsList">
+                <!-- Отзывы будут загружаться сюда -->
+            </div>
+            <div class="floating-footer">
+                <button class="btn-review" id="floatingReviewBtn">Написать отзыв</button>
+            </div>
+        </div>
+        <button class="floating-toggle" id="floatingToggle">
+            <i class="fas fa-comment"></i>
+            <span class="reviews-count" id="reviewsCount">0</span>
+        </button>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

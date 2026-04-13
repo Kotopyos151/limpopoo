@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лимпопо - Главная</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <img src="{{ url_for('static', filename='images/logo.png') }}">
+    <a href="/">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <ul>
+                <li class="logo"><a href="/"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="Лимпопо"></a></li>
+                <li>
+                    <a href="/">Главная</a>
+                    <a href="/about.html">О нас</a>
+                    <a href="/schedule.html">График</a>
+                    <a href="/services.html">Услуги</a>
+                    <a href="/location.html">Местоположение</a>
+                    <a href="/contacts.html">Контакты</a>
+                    <a href="/booking" class="booking-nav-link"> Бронирование</a>
+                </li>
+            </ul>
+            <h3>Номер телефона<br>
+                <a href="tel:89833688498" class="phone-link">
+                    <i class="fas fa-phone-alt"></i> 8-983-368-84-98
+                </a>
+            </h3>
+        </nav>
+    </header>
+
+    <main>
+        <section id="hero">
+            <h1>Лимпопо</h1>
+            <p>Детский игровой центр</p>
+        </section>
+
+        <section class="welcome-section">
+            <h2>Добро пожаловать в удивительный мир радости и веселья!</h2>
+            <p>Наш детский игровой центр создан для того, чтобы ваши дети могли весело и с пользой проводить время.</p>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2025 Детский игровой центр "Лимпопо"</p>
+            <div class="social-links">
+                <a href="https://www.instagram.com/limpopo_kzl?igsh=N29reXNmdms3eWRn" target="_blank"><i class="fab fa-instagram"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Всплывающие отзывы -->
+    <div class="floating-reviews" id="floatingReviews">
+        <div class="floating-panel" id="floatingPanel">
+            <div class="floating-header">
+                <h3><i class="fas fa-star"></i> Отзывы</h3>
+                <button class="close-floating" id="closeFloating"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="floating-reviews-list" id="floatingReviewsList">
+                <!-- Отзывы будут загружаться сюда -->
+            </div>
+            <div class="floating-footer">
+                <button class="btn-review" id="floatingReviewBtn">Написать отзыв</button>
+            </div>
+        </div>
+        <button class="floating-toggle" id="floatingToggle">
+            <i class="fas fa-comment"></i>
+            <span class="reviews-count" id="reviewsCount">0</span>
+        </button>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

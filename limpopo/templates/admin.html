@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Администраторская панель - Лимпопо</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .stat-number {
+            font-size: 36px;
+            font-weight: bold;
+            color: #332c78;
+        }
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+        .bookings-table {
+            background: white;
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background: #332c78;
+            color: white;
+            position: sticky;
+            top: 0;
+        }
+        tr:hover {
+            background: #f5f5f5;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status-confirmed {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .btn-sm {
+            padding: 5px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+        .btn-confirm {
+            background: #28a745;
+            color: white;
+        }
+        .btn-confirm:hover {
+            background: #218838;
+        }
+        .btn-cancel {
+            background: #dc3545;
+            color: white;
+        }
+        .btn-cancel:hover {
+            background: #c82333;
+        }
+        .btn-pending {
+            background: #ffc107;
+            color: #333;
+        }
+        .btn-pending:hover {
+            background: #e0a800;
+        }
+        .btn-delete {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-delete:hover {
+            background: #5a6268;
+        }
+        .btn-edit {
+            background: #17a2b8;
+            color: white;
+        }
+        .btn-edit:hover {
+            background: #138496;
+        }
+        .filter-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .filter-bar select, .filter-bar input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+        .filter-bar button {
+            padding: 8px 16px;
+            background: #332c78;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            max-width: 500px;
+            width: 90%;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-header h3 {
+            margin: 0;
+            color: #332c78;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        .booking-detail {
+            margin-bottom: 15px;
+        }
+        .booking-detail strong {
+            display: inline-block;
+            width: 120px;
+            color: #666;
+        }
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            padding: 10px 20px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .tab-btn.active {
+            background: #332c78;
+            color: white;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .refresh-btn {
+            padding: 8px 16px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-left: auto;
+        }
+        .search-input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            width: 200px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <ul>
+                <li class="logo"><a href="/"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="Лимпопо"></a></li>
+                <li>
+                    <a href="/">Главная</a>
+                    <a href="/about.html">О нас</a>
+                    <a href="/schedule.html">График</a>
+                    <a href="/services.html">Услуги</a>
+                    <a href="/location.html">Местоположение</a>
+                    <a href="/contacts.html">Контакты</a>
+                </li>
+            </ul>
+            <h3>Номер телефона<br>
+                <a href="tel:89833688498" class="phone-link">
+                    <i class="fas fa-phone-alt"></i> 8-983-368-84-98
+                </a>
+            </h3>
+        </nav>
+    </header>
+
+    <main>
+        <div class="admin-container">
+            <h1><i class="fas fa-shield-alt"></i> Панель администратора</h1>
+
+            <div class="nav-tabs">
+                <button class="tab-btn active" onclick="showTab('bookings')"> Управление бронированиями</button>
+                <button class="tab-btn" onclick="showTab('settings')"> Настройки</button>
+            </div>
+
+            <!-- Вкладка бронирований -->
+            <div id="bookingsTab" class="tab-content active">
+                <div class="stats" id="stats"></div>
+
+                <div class="filter-bar">
+                    <select id="statusFilter" onchange="filterBookings()">
+                        <option value="all">Все статусы</option>
+                        <option value="pending">В ожидании</option>
+                        <option value="confirmed">Подтверждено</option>
+                        <option value="cancelled">Отменено</option>
+                    </select>
+                    <input type="text" id="searchInput" placeholder="Поиск по имени или телефону" class="search-input" onkeyup="filterBookings()">
+                    <input type="date" id="dateFilter" onchange="filterBookings()">
+                    <button onclick="loadBookings()"><i class="fas fa-sync-alt"></i> Обновить</button>
+                    <button onclick="exportToCSV()" class="btn-sm" style="background: #17a2b8; color: white;"><i class="fas fa-download"></i> Экспорт CSV</button>
+                </div>
+
+                <div class="bookings-table" id="bookingsTable"></div>
+            </div>
+
+            <!-- Вкладка настроек -->
+            <div id="settingsTab" class="tab-content">
+                <div class="settings-panel" style="background: white; padding: 20px; border-radius: 12px;">
+                    <h2>⚙️ Настройки рабочего времени</h2>
+                    <div id="workSettings"></div>
+
+                    <h2 style="margin-top: 30px;">📅 Особые даты</h2>
+                    <div class="special-date-form" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <input type="date" id="specialDate">
+                        <select id="specialType">
+                            <option value="holiday">Выходной день</option>
+                            <option value="work">Рабочий день (праздничный)</option>
+                        </select>
+                        <input type="time" id="specialStart" placeholder="Начало">
+                        <input type="time" id="specialEnd" placeholder="Конец">
+                        <button class="btn-sm" style="background: #28a745; color: white;" onclick="addSpecialDate()">Добавить</button>
+                    </div>
+                    <div id="specialDatesList" style="margin-top: 20px;"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Модальное окно для просмотра деталей -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-info-circle"></i> Детали бронирования</h3>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2025 Детский игровой центр "Лимпопо"</p>
+        </div>
+    </footer>
+
+    <script>
+        let allBookings = [];
+
+        function showTab(tab) {
+            document.getElementById('bookingsTab').classList.toggle('active', tab === 'bookings');
+            document.getElementById('settingsTab').classList.toggle('active', tab === 'settings');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (tab === 'bookings') loadBookings();
+            if (tab === 'settings') loadSettings();
+        }
+
+        async function loadBookings() {
+            try {
+                const response = await fetch('/api/all-bookings');
+                allBookings = await response.json();
+                filterBookings();
+                updateStats();
+            } catch (error) {
+                console.error('Ошибка загрузки:', error);
+            }
+        }
+
+        function updateStats() {
+            const total = allBookings.length;
+            const pending = allBookings.filter(b => b.status === 'pending').length;
+            const confirmed = allBookings.filter(b => b.status === 'confirmed').length;
+            const cancelled = allBookings.filter(b => b.status === 'cancelled').length;
+
+            document.getElementById('stats').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-number">${total}</div>
+                    <div class="stat-label">Всего бронирований</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" style="color: #ffc107;">${pending}</div>
+                    <div class="stat-label">В ожидании</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" style="color: #28a745;">${confirmed}</div>
+                    <div class="stat-label">Подтверждено</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" style="color: #dc3545;">${cancelled}</div>
+                    <div class="stat-label">Отменено</div>
+                </div>
+            `;
+        }
+
+        function filterBookings() {
+            const statusFilter = document.getElementById('statusFilter').value;
+            const searchText = document.getElementById('searchInput').value.toLowerCase();
+            const dateFilter = document.getElementById('dateFilter').value;
+
+            let filtered = [...allBookings];
+
+            if (statusFilter !== 'all') {
+                filtered = filtered.filter(b => b.status === statusFilter);
+            }
+
+            if (searchText) {
+                filtered = filtered.filter(b =>
+                    b.customer_name.toLowerCase().includes(searchText) ||
+                    b.customer_phone.includes(searchText)
+                );
+            }
+
+            if (dateFilter) {
+                filtered = filtered.filter(b => b.booking_date === dateFilter);
+            }
+
+            displayBookings(filtered);
+        }
+
+        function getStatusBadge(status) {
+            const labels = {
+                'pending': 'В ожидании',
+                'confirmed': 'Подтверждено',
+                'cancelled': 'Отменено'
+            };
+            return `<span class="status-badge status-${status}">${labels[status] || status}</span>`;
+        }
+
+        function displayBookings(bookings) {
+            const eventTypeLabels = {
+                'play': 'Обычное посещение',
+                'birthday': 'День рождения',
+                'party': 'Праздник'
+            };
+
+            if (bookings.length === 0) {
+                document.getElementById('bookingsTable').innerHTML = '<div style="text-align: center; padding: 40px;">📭 Нет бронирований</div>';
+                return;
+            }
+
+            document.getElementById('bookingsTable').innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Дата</th>
+                            <th>Время</th>
+                            <th>Клиент</th>
+                            <th>Телефон</th>
+                            <th>Гостей</th>
+                            <th>Тип</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${bookings.map(b => `
+                            <tr>
+                                <td>${b.id}</td>
+                                <td>${b.booking_date}</td>
+                                <td>${b.booking_time}</td>
+                                <td><strong>${escapeHtml(b.customer_name)}</strong></td>
+                                <td>${b.customer_phone}</td>
+                                <td>${b.guests_count}</td>
+                                <td>${eventTypeLabels[b.event_type] || b.event_type}</td>
+                                <td>${getStatusBadge(b.status)}</td>
+                                <td class="action-buttons">
+                                    <button class="btn-sm btn-edit" onclick="viewDetails(${b.id})" title="Просмотр">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    ${b.status !== 'confirmed' ? `
+                                        <button class="btn-sm btn-confirm" onclick="changeStatus(${b.id}, 'confirmed')" title="Подтвердить">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                    ` : ''}
+                                    ${b.status !== 'pending' ? `
+                                        <button class="btn-sm btn-pending" onclick="changeStatus(${b.id}, 'pending')" title="В ожидании">
+                                            <i class="fas fa-clock"></i>
+                                        </button>
+                                    ` : ''}
+                                    ${b.status !== 'cancelled' ? `
+                                        <button class="btn-sm btn-cancel" onclick="changeStatus(${b.id}, 'cancelled')" title="Отменить">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    ` : ''}
+                                    <button class="btn-sm btn-delete" onclick="deleteBooking(${b.id})" title="Удалить">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        async function changeStatus(bookingId, newStatus) {
+            const statusText = {
+                'confirmed': 'подтвердить',
+                'pending': 'перевести в ожидание',
+                'cancelled': 'отменить'
+            };
+
+            if (!confirm(`Вы уверены, что хотите ${statusText[newStatus]} это бронирование?`)) return;
+
+            try {
+                const response = await fetch('/api/update-booking-status', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ booking_id: bookingId, status: newStatus })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert(result.message);
+                    loadBookings();
+                } else {
+                    alert('Ошибка: ' + result.error);
+                }
+            } catch (error) {
+                alert('Ошибка при изменении статуса');
+            }
+        }
+
+        async function deleteBooking(bookingId) {
+            if (!confirm('ВНИМАНИЕ! Это действие нельзя отменить. Удалить бронирование?')) return;
+
+            try {
+                const response = await fetch('/api/delete-booking', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ booking_id: bookingId })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('Бронирование удалено');
+                    loadBookings();
+                } else {
+                    alert('Ошибка: ' + result.error);
+                }
+            } catch (error) {
+                alert('Ошибка при удалении');
+            }
+        }
+
+        async function viewDetails(bookingId) {
+            try {
+                const response = await fetch(`/api/booking/${bookingId}`);
+                const b = await response.json();
+
+                const eventTypeLabels = {
+                    'play': 'Обычное посещение',
+                    'birthday': 'День рождения',
+                    'party': 'Праздник'
+                };
+
+                const statusLabels = {
+                    'pending': 'В ожидании',
+                    'confirmed': 'Подтверждено',
+                    'cancelled': 'Отменено'
+                };
+
+                document.getElementById('modalBody').innerHTML = `
+                    <div class="booking-detail"><strong>ID:</strong> ${b.id}</div>
+                    <div class="booking-detail"><strong>Дата:</strong> ${b.booking_date}</div>
+                    <div class="booking-detail"><strong>Время:</strong> ${b.booking_time}</div>
+                    <div class="booking-detail"><strong>Клиент:</strong> ${escapeHtml(b.customer_name)}</div>
+                    <div class="booking-detail"><strong>Телефон:</strong> ${b.customer_phone}</div>
+                    <div class="booking-detail"><strong>Email:</strong> ${b.customer_email || '—'}</div>
+                    <div class="booking-detail"><strong>Гостей:</strong> ${b.guests_count}</div>
+                    <div class="booking-detail"><strong>Тип:</strong> ${eventTypeLabels[b.event_type] || b.event_type}</div>
+                    <div class="booking-detail"><strong>Статус:</strong> ${statusLabels[b.status]}</div>
+                    <div class="booking-detail"><strong>Комментарий:</strong> ${b.comment || '—'}</div>
+                    <div class="booking-detail"><strong>Создано:</strong> ${b.created_at || '—'}</div>
+                `;
+
+                document.getElementById('detailModal').style.display = 'flex';
+            } catch (error) {
+                alert('Ошибка загрузки деталей');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').style.display = 'none';
+        }
+
+        function exportToCSV() {
+            const headers = ['ID', 'Дата', 'Время', 'Клиент', 'Телефон', 'Email', 'Гостей', 'Тип', 'Статус', 'Комментарий'];
+            const rows = allBookings.map(b => [
+                b.id,
+                b.booking_date,
+                b.booking_time,
+                b.customer_name,
+                b.customer_phone,
+                b.customer_email || '',
+                b.guests_count,
+                b.event_type,
+                b.status,
+                b.comment || ''
+            ]);
+
+            const csvContent = [headers, ...rows].map(row => row.join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.href = url;
+            link.setAttribute('download', 'bookings.csv');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        async function loadSettings() {
+            const workResponse = await fetch('/api/work-settings');
+            const settings = await workResponse.json();
+
+            const days = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
+
+            document.getElementById('workSettings').innerHTML = settings.map((s, i) => `
+                <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap;">
+                    <strong style="width: 120px;">${days[i]}</strong>
+                    <input type="time" id="start_${i}" value="${s.start_time}">
+                    <input type="time" id="end_${i}" value="${s.end_time}">
+                    <label>
+                        <input type="checkbox" id="work_${i}" ${s.is_work_day ? 'checked' : ''}> Рабочий день
+                    </label>
+                    <button class="btn-sm" style="background: #28a745; color: white;" onclick="saveWorkSetting(${i})">Сохранить</button>
+                </div>
+            `).join('');
+
+            const specialResponse = await fetch('/api/special-dates');
+            const dates = await specialResponse.json();
+
+            document.getElementById('specialDatesList').innerHTML = dates.map(d => `
+                <div style="padding: 8px; border-bottom: 1px solid #eee;">
+                    ${d.date} - ${d.is_work_day ? 'Рабочий' : 'Выходной'}
+                    ${d.start_time ? `${d.start_time}-${d.end_time}` : ''}
+                </div>
+            `).join('') || '<p>Нет особых дат</p>';
+        }
+
+        async function saveWorkSetting(day) {
+            const start = document.getElementById(`start_${day}`).value;
+            const end = document.getElementById(`end_${day}`).value;
+            const isWork = document.getElementById(`work_${day}`).checked;
+
+            const response = await fetch('/api/update-work-settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ day_of_week: day, start_time: start, end_time: end, is_work_day: isWork })
+            });
+
+            if (response.ok) {
+                alert('Настройки сохранены');
+            }
+        }
+
+        async function addSpecialDate() {
+            const date = document.getElementById('specialDate').value;
+            const type = document.getElementById('specialType').value;
+            const start = document.getElementById('specialStart').value;
+            const end = document.getElementById('specialEnd').value;
+
+            if (!date) {
+                alert('Выберите дату');
+                return;
+            }
+
+            const response = await fetch('/api/add-special-date', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    date: date,
+                    is_work_day: type === 'work',
+                    start_time: start || null,
+                    end_time: end || null
+                })
+            });
+
+            if (response.ok) {
+                alert('Дата добавлена');
+                loadSettings();
+                document.getElementById('specialDate').value = '';
+                document.getElementById('specialStart').value = '';
+                document.getElementById('specialEnd').value = '';
+            }
+        }
+
+        // Закрытие модального окна по клику вне его
+        window.onclick = function(event) {
+            const modal = document.getElementById('detailModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // Загружаем данные при открытии страницы
+        loadBookings();
+    </script>
+</body>
+</html>

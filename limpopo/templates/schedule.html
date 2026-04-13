@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лимпопо - График работы</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <img src="{{ url_for('static', filename='images/logo.png') }}">
+    <a href="/">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <ul>
+                <li class="logo"><a href="/"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="Лимпопо"></a></li>
+                <li>
+                    <a href="/">Главная</a>
+                    <a href="/about.html">О нас</a>
+                    <a href="/schedule.html">График</a>
+                    <a href="/services.html">Услуги</a>
+                    <a href="/location.html">Местоположение</a>
+                    <a href="/contacts.html">Контакты</a>
+                    <a href="/booking" class="booking-nav-link"> Бронирование</a>
+                </li>
+            </ul>
+            <h3>Номер телефона<br>
+                <a href="tel:89833688498" class="phone-link">
+                    <i class="fas fa-phone-alt"></i> 8-983-368-84-98
+                </a>
+            </h3>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <h1>График работы</h1>
+        </section>
+
+        <section class="schedule-section">
+            <div class="container">
+                <table class="schedule-table">
+                    <thead>
+                        <tr>
+                            <th>День недели</th>
+                            <th>Часы работы</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Понедельник</td><td>11:00 - 20:00</td></tr>
+                        <tr><td>Вторник</td><td>11:00 - 20:00</td></tr>
+                        <tr><td>Среда</td><td>11:00 - 20:00</td></tr>
+                        <tr><td>Четверг</td><td>11:00 - 20:00</td></tr>
+                        <tr><td>Пятница</td><td>11:00 - 20:00</td></tr>
+                        <tr><td>Суббота</td><td>11:00 - 20:00</td></tr>
+                        <tr><td>Воскресенье</td><td>11:00 - 20:00</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="check-availability">
+                    <h2><i class="fas fa-calendar-check"></i> Узнать свободные даты</h2>
+                    <input type="text" id="selected-date" placeholder="Выберите дату">
+                    <button id="check-dates"><i class="fas fa-search"></i> Проверить</button>
+                    <div id="available-times"></div>
+                </div>
+
+                <!-- Кнопка для перехода к бронированию -->
+                <div style="text-align: center; margin-top: 30px;">
+                    <a href="/booking" class="qr-booking-btn" style="display: inline-block;">
+                        <i class="fas fa-calendar-check"></i> Забронировать онлайн
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2025 Детский игровой центр "Лимпопо"</p>
+            <div class="social-links">
+                <a href="https://www.instagram.com/limpopo_kzl" target="_blank"><i class="fab fa-instagram"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Всплывающие отзывы (открыты по умолчанию) -->
+    <div class="floating-reviews" id="floatingReviews">
+        <div class="floating-panel show" id="floatingPanel">
+            <div class="floating-header">
+                <h3><i class="fas fa-star"></i> Отзывы наших посетителей</h3>
+                <button class="close-floating" id="closeFloating"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="floating-reviews-list" id="floatingReviewsList">
+                <!-- Отзывы будут загружаться сюда -->
+            </div>
+            <div class="floating-footer">
+                <button class="btn-review" id="floatingReviewBtn">Написать отзыв</button>
+            </div>
+        </div>
+        <button class="floating-toggle" id="floatingToggle">
+            <i class="fas fa-comment"></i>
+            <span class="reviews-count" id="reviewsCount">0</span>
+        </button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

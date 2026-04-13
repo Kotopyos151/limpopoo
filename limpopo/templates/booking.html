@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Бронирование - Лимпопо</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        .booking-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #332c78;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .time-slots {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .time-slot {
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .time-slot:hover {
+            background: #332c78;
+            color: white;
+        }
+        .time-slot.selected {
+            background: #332c78;
+            color: white;
+        }
+        .time-slot.disabled {
+            background: #ffcccc;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        .btn-submit {
+            background: linear-gradient(135deg, #332c78, #4a3f9e);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+        }
+        .message {
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+        .nav-btn {
+            padding: 10px 20px;
+            background: #f0f0f0;
+            color: #332c78;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+        .nav-btn:hover {
+            background: #332c78;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <ul>
+                <li class="logo"><a href="/"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="Лимпопо"></a></li>
+                <li>
+                    <a href="/">Главная</a>
+                    <a href="/about.html">О нас</a>
+                    <a href="/schedule.html">График</a>
+                    <a href="/services.html">Услуги</a>
+                    <a href="/location.html">Местоположение</a>
+                    <a href="/contacts.html">Контакты</a>
+                    <a href="/booking">Бронирование</a>
+                </li>
+            </ul>
+            <h3>Номер телефона<br>
+                <a href="tel:89833688498" class="phone-link">
+                    <i class="fas fa-phone-alt"></i> 8-983-368-84-98
+                </a>
+            </h3>
+        </nav>
+    </header>
+
+    <main>
+        <div class="booking-container">
+            <h1>🎉 Бронирование времени</h1>
+            <p style="text-align: center; color: #666;">Выберите удобную дату и время для посещения</p>
+
+            <div id="message" class="message"></div>
+
+            <div class="form-group">
+                <label>📅 Выберите дату:</label>
+                <input type="date" id="bookingDate" min="">
+            </div>
+
+            <div class="form-group">
+                <label>🕐 Выберите время:</label>
+                <div id="timeSlots" class="time-slots">
+                    <p>Сначала выберите дату</p>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>👤 Ваше имя:</label>
+                <input type="text" id="customerName" placeholder="Иван Иванов" required>
+            </div>
+
+            <div class="form-group">
+                <label>📞 Ваш телефон:</label>
+                <input type="tel" id="customerPhone" placeholder="+7 (XXX) XXX-XX-XX" required>
+            </div>
+
+            <div class="form-group">
+                <label>📧 Email (необязательно):</label>
+                <input type="email" id="customerEmail" placeholder="ivan@example.com">
+            </div>
+
+            <div class="form-group">
+                <label>👥 Количество гостей:</label>
+                <input type="number" id="guestsCount" min="1" max="50" value="1">
+            </div>
+
+            <div class="form-group">
+                <label>🎉 Тип мероприятия:</label>
+                <select id="eventType">
+                    <option value="play">Обычное посещение</option>
+                    <option value="birthday">День рождения</option>
+                    <option value="party">Праздник</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>💬 Комментарий:</label>
+                <textarea id="comment" rows="3" placeholder="Дополнительные пожелания..."></textarea>
+            </div>
+
+            <button class="btn-submit" onclick="submitBooking()">Забронировать</button>
+
+            <div class="nav-buttons">
+                <a href="/my-bookings" class="nav-btn">📋 Мои бронирования</a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2025 Детский игровой центр "Лимпопо"</p>
+            <div class="social-links">
+                <a href="https://www.instagram.com/limpopo_kzl" target="_blank"><i class="fab fa-instagram"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let selectedTime = null;
+
+        // Устанавливаем минимальную дату (сегодня)
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('bookingDate').min = today;
+
+        // Загрузка доступных слотов при выборе даты
+        document.getElementById('bookingDate').addEventListener('change', async function() {
+            const date = this.value;
+            if (!date) return;
+
+            const timeSlotsDiv = document.getElementById('timeSlots');
+            timeSlotsDiv.innerHTML = '<div class="loading">Загрузка...</div>';
+
+            try {
+                const response = await fetch(`/api/available-slots?date=${date}`);
+                const slots = await response.json();
+
+                if (slots.length === 0) {
+                    timeSlotsDiv.innerHTML = '<p>❌ Нет доступных слотов на эту дату</p>';
+                    return;
+                }
+
+                timeSlotsDiv.innerHTML = '';
+                slots.forEach(slot => {
+                    const slotDiv = document.createElement('div');
+                    slotDiv.className = `time-slot ${slot.available ? '' : 'disabled'}`;
+                    slotDiv.textContent = slot.time;
+                    if (slot.available) {
+                        slotDiv.onclick = () => {
+                            document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+                            slotDiv.classList.add('selected');
+                            selectedTime = slot.time;
+                        };
+                    }
+                    timeSlotsDiv.appendChild(slotDiv);
+                });
+            } catch (error) {
+                timeSlotsDiv.innerHTML = '<p>Ошибка загрузки</p>';
+            }
+        });
+
+        // Отправка формы бронирования
+        async function submitBooking() {
+            const date = document.getElementById('bookingDate').value;
+            if (!date) {
+                showMessage('Выберите дату', 'error');
+                return;
+            }
+
+            if (!selectedTime) {
+                showMessage('Выберите время', 'error');
+                return;
+            }
+
+            const name = document.getElementById('customerName').value;
+            const phone = document.getElementById('customerPhone').value;
+
+            if (!name || !phone) {
+                showMessage('Заполните имя и телефон', 'error');
+                return;
+            }
+
+            const bookingData = {
+                booking_date: date,
+                booking_time: selectedTime,
+                customer_name: name,
+                customer_phone: phone,
+                customer_email: document.getElementById('customerEmail').value,
+                guests_count: parseInt(document.getElementById('guestsCount').value),
+                event_type: document.getElementById('eventType').value,
+                comment: document.getElementById('comment').value,
+                duration: 60
+            };
+
+            try {
+                const response = await fetch('/api/book', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(bookingData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage(`✅ Бронирование подтверждено! Номер: ${result.booking_id}`, 'success');
+                    setTimeout(() => {
+                        window.location.href = '/my-bookings';
+                    }, 2000);
+                } else {
+                    showMessage(`❌ Ошибка: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                showMessage('Ошибка при отправке. Попробуйте позже.', 'error');
+            }
+        }
+
+        function showMessage(text, type) {
+            const msgDiv = document.getElementById('message');
+            msgDiv.textContent = text;
+            msgDiv.className = `message ${type}`;
+            setTimeout(() => {
+                msgDiv.className = 'message';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
